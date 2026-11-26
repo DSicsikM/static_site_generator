@@ -60,6 +60,15 @@ the **same** even with inline stuff
             "<div><p>A <code>code</code> span</p></div>",
         )
 
+    def test_images_and_links_render_their_attributes(self):
+        markdown = "![A picture](/image.png) and [a page](/page)"
+
+        self.assertEqual(
+            markdown_to_html_node(markdown).to_html(),
+            '<div><p><img src="/image.png" alt="A picture"> and '
+            '<a href="/page">a page</a></p></div>',
+        )
+
     def test_unordered_list_renders_each_item(self):
         markdown = "- First item\n- **Second** item"
 

@@ -88,7 +88,7 @@ def generate_page(from_path, template_path, dest_path):
 
     title = extract_title(markdown)
 
-    html = template.replace("{{content}}", html).replace("{{title}}", title)
+    html = template.replace("{{ Content }}", html).replace("{{ Title }}", title)
 
     with open(dest_path, "w") as f:
         f.write(html)

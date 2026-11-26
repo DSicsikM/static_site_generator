@@ -38,7 +38,7 @@ class LeafNode(HTMLNode):
             super().__init__(tag,value,None,props)
 
     def to_html(self) -> str:
-            if self.value == "":
+            if self.value is None:
                  raise ValueError("Leaf node element has no VALUE.")
 
             if self.tag in [None,""]:
@@ -49,6 +49,9 @@ class LeafNode(HTMLNode):
                 for elem in self.props:
                     props += f" {elem}=\"{self.props[elem]}\""
             
+            if self.tag == "img":
+                return f"<{self.tag}{props}>"
+
             return f"<{self.tag}{props}>{self.value}</{self.tag}>"
 
     def __repr__(self):
