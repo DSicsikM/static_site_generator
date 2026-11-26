@@ -1,5 +1,5 @@
 from htmlnode import LeafNode, ParentNode
-from block_management import block_to_block_type, markdown_to_blocks, BlockType
+from block_management import block_to_block_type, extract_title, markdown_to_blocks, BlockType
 from regex_utilities import text_to_textnodes
 from textnode import text_node_to_html_node
 
@@ -72,3 +72,23 @@ def markdown_to_html_node(markdown: str) -> ParentNode:
             raise Exception(f"Block type not recognized ------- <{block_to_block_type(block)}>")
 
     return outParentNode
+
+def generate_page(from_path, template_path, dest_path):
+    print(f"Generating page from {from_path} to {dest_path} using {template_path}")
+
+    #Storing the markdown text in a variable
+    with open(from_path, "r") as f:
+        markdown = f.read()
+
+    #Storing the template text in a variable
+    with open(template_path, "r") as f:
+        template = f.read()
+        
+    html = markdown_to_html_node(markdown).to_html()
+
+    title = extract_title(markdown)
+
+    html = template.replace("{{content}}", html).replace("{{title}}", title)
+
+    with open(dest_path, "w") as f:
+        f.write(html)

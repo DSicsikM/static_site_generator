@@ -1,5 +1,7 @@
 import os
 import shutil
+
+from markdown_to_HTML import generate_page
 public_path = '/home/danielsm/Projects/GitProjects/StaticSiteGenerator/static_site_generator/public'
 static_path = '/home/danielsm/Projects/GitProjects/StaticSiteGenerator/static_site_generator/static'
 
@@ -33,6 +35,14 @@ def main():
 
     #Recursively copy files from static directory to public path
     copy_directory(static_path, public_path)
+
+    #Generating page
+    generate_page(from_path="/home/danielsm/Projects/GitProjects/StaticSiteGenerator/static_site_generator/content/index.md",
+                  template_path="/home/danielsm/Projects/GitProjects/StaticSiteGenerator/static_site_generator/template.html",
+                  dest_path="/home/danielsm/Projects/GitProjects/StaticSiteGenerator/static_site_generator/public/index.html")
+
+    
+    
 
     
 
