@@ -1,5 +1,5 @@
 import unittest
-from block_management import block_to_block_type, markdown_to_blocks
+from block_management import block_to_block_type, extract_title, markdown_to_blocks
 
 class TestMarkdownToBlocks(unittest.TestCase):
     def test_markdown_to_blocks(self):
@@ -52,6 +52,28 @@ This is a paragraph of text. It has some **bold** and _italic_ words inside of i
             with self.subTest(block=block):
                 block_type = block_to_block_type(block)
                 self.assertEqual(block_type.name, expected_type)
+
+class TestExtractTitle(unittest.TestCase):
+    def test_extract_title(self):
+        markdown = "# Page title\n\nThis is a paragraph."
+
+        self.assertEqual(extract_title(markdown), "Page title")
+
+    def test_extract_title_skips_non_h1_headings(self):
+        markdown = "## Section heading\n\n# Page title"
+
+        self.assertEqual(extract_title(markdown), "Page title")
+
+    def test_extract_title_returns_first_h1(self):
+        markdown = "# First title\n\n# Second title"
+
+        self.assertEqual(extract_title(markdown), "First title")
+
+    def test_extract_title_raises_when_no_h1_exists(self):
+        markdown = "## Only an h2 heading"
+
+        with self.assertRaisesRegex(Exception, "No title found"):
+            extract_title(markdown)
 
 if __name__ == "__main__":
     unittest.main()

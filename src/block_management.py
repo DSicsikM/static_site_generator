@@ -43,3 +43,10 @@ def block_to_block_type(block: str) -> BlockType:
         return BlockType.ORDERED_LIST
 
     return BlockType.PARAGRAPH
+
+def extract_title(markdown: str) -> str:
+    blocks = markdown_to_blocks(markdown)
+    for block in blocks:
+        if block_to_block_type(block) == BlockType.HEADING and block.startswith("# "):
+            return block[2:].strip()
+    raise Exception("No title found in the markdown. The title should be the first heading starting with '# '.")
