@@ -2,8 +2,10 @@ import os
 import shutil
 
 from markdown_to_HTML import generate_page
-public_path = '/home/danielsm/Projects/GitProjects/StaticSiteGenerator/static_site_generator/public'
-static_path = '/home/danielsm/Projects/GitProjects/StaticSiteGenerator/static_site_generator/static'
+
+project_path = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+public_path = os.path.join(project_path, "public")
+static_path = os.path.join(project_path, "static")
 
 def main():
     just_created = False
@@ -37,9 +39,11 @@ def main():
     copy_directory(static_path, public_path)
 
     #Generating page
-    generate_page(from_path="/home/danielsm/Projects/GitProjects/StaticSiteGenerator/static_site_generator/content/index.md",
-                  template_path="/home/danielsm/Projects/GitProjects/StaticSiteGenerator/static_site_generator/template.html",
-                  dest_path="/home/danielsm/Projects/GitProjects/StaticSiteGenerator/static_site_generator/public/index.html")
+    generate_page(
+        from_path=os.path.join(project_path, "content", "index.md"),
+        template_path=os.path.join(project_path, "template.html"),
+        dest_path=os.path.join(public_path, "index.html"),
+    )
 
     
     
