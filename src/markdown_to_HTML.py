@@ -1,3 +1,5 @@
+import os
+
 from htmlnode import LeafNode, ParentNode
 from block_management import block_to_block_type, extract_title, markdown_to_blocks, BlockType
 from regex_utilities import text_to_textnodes
@@ -92,3 +94,22 @@ def generate_page(from_path, template_path, dest_path):
 
     with open(dest_path, "w") as f:
         f.write(html)
+
+def generate_pages_recursive(dir_path_content, template_path, dest_dir_path):
+    os.makedirs(dest_dir_path, exist_ok=True)
+
+    for filename in os.listdir(dir_path_content):
+        from_path = os.path.join(dir_path_content, filename)
+        if os.path.isdir(from_path):
+            generate_pages_recursive(
+                from_path,
+                template_path,
+                os.path.join(dest_dir_path, filename),
+            )
+        elif filename.endswith(".md"):
+            dest_filename = f"{os.path.splitext(filename)[0]}.html"
+            generate_page(
+                from_path,
+                template_path,
+                os.path.join(dest_dir_path, dest_filename),
+            )

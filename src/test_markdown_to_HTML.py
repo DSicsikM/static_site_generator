@@ -1,6 +1,8 @@
+import os
+import tempfile
 import unittest
 
-from markdown_to_HTML import markdown_to_html_node
+from markdown_to_HTML import generate_pages_recursive, markdown_to_html_node
 
 
 class TestMarkdownToHTMLNode(unittest.TestCase):
@@ -109,6 +111,33 @@ the **same** even with inline stuff
             "<h3>Heading three</h3><h4>Heading four</h4>"
             "<h5>Heading five</h5><h6>Heading six</h6></div>",
         )
+
+
+class TestGeneratePagesRecursive(unittest.TestCase):
+    def test_generates_markdown_pages_recursively(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            content_dir = os.path.join(temp_dir, "content")
+            nested_content_dir = os.path.join(content_dir, "nested")
+            output_dir = os.path.join(temp_dir, "public")
+            os.makedirs(nested_content_dir)
+
+            with open(os.path.join(content_dir, "index.md"), "w") as file:
+                file.write("# Home\n\nWelcome.")
+            with open(os.path.join(nested_content_dir, "about.md"), "w") as file:
+                file.write("# About\n\nMore information.")
+            with open(os.path.join(content_dir, "notes.txt"), "w") as file:
+                file.write("Not a markdown page.")
+            template_path = os.path.join(temp_dir, "template.html")
+            with open(template_path, "w") as file:
+                file.write("<title>{{ Title }}</title>{{ Content }}")
+
+            generate_pages_recursive(content_dir, template_path, output_dir)
+
+            with open(os.path.join(output_dir, "index.html")) as file:
+                self.assertIn("<title>Home</title>", file.read())
+            with open(os.path.join(output_dir, "nested", "about.html")) as file:
+                self.assertIn("<title>About</title>", file.read())
+            self.assertFalse(os.path.exists(os.path.join(output_dir, "notes.html")))
 
 
 if __name__ == "__main__":

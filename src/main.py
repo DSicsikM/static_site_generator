@@ -1,7 +1,7 @@
 import os
 import shutil
 
-from markdown_to_HTML import generate_page
+from markdown_to_HTML import generate_pages_recursive
 
 project_path = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 public_path = os.path.join(project_path, "public")
@@ -39,10 +39,10 @@ def main():
     copy_directory(static_path, public_path)
 
     #Generating page
-    generate_page(
-        from_path=os.path.join(project_path, "content", "index.md"),
+    generate_pages_recursive(
+        dir_path_content=os.path.join(project_path, "content"),
         template_path=os.path.join(project_path, "template.html"),
-        dest_path=os.path.join(public_path, "index.html"),
+        dest_dir_path=public_path,
     )
 
     
