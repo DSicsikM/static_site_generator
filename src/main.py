@@ -1,30 +1,37 @@
 import os
 import shutil
+import sys
 
 from markdown_to_HTML import generate_pages_recursive
 
 project_path = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-public_path = os.path.join(project_path, "public")
+docs_path = os.path.join(project_path, "docs")
 static_path = os.path.join(project_path, "static")
 
 def main():
+    #Grabbing first argument from command line or defaulting to "/" if no argument is provided
+    if sys.argv[1:]:
+        basepath = sys.argv[1]
+    else:
+        basepath = "/"
+
     just_created = False
-    # Check if the public path exists
-    if not os.path.exists(public_path):
-        os.makedirs(public_path)
-        print(f"Created directory: {public_path}")
+    # Check if the docs path exists
+    if not os.path.exists(docs_path):
+        os.makedirs(docs_path)
+        print(f"Created directory: {docs_path}")
         just_created = True
 
-    # List all files in the public path
-    files = os.listdir(public_path)
-    print(f"Files in {public_path}:")
+    # List all files in the docs path
+    files = os.listdir(docs_path)
+    print(f"Files in {docs_path}:")
     for file in files:
         print(f"- {file}")
 
     #Deleting all files in directoy if necessary
     if not just_created:
         for file in files:
-            file_path = os.path.join(public_path, file)
+            file_path = os.path.join(docs_path, file)
             try:
                 if os.path.isfile(file_path):
                     os.remove(file_path)
@@ -35,14 +42,15 @@ def main():
             except Exception as e:
                 print(f"Error deleting {file_path}: {e}")
 
-    #Recursively copy files from static directory to public path
-    copy_directory(static_path, public_path)
+    #Recursively copy files from static directory to docs path
+    copy_directory(static_path, docs_path)
 
     #Generating page
     generate_pages_recursive(
         dir_path_content=os.path.join(project_path, "content"),
         template_path=os.path.join(project_path, "template.html"),
-        dest_dir_path=public_path,
+        dest_dir_path=docs_path,
+        basepath=basepath
     )
 
     
@@ -51,7 +59,7 @@ def main():
     
 
 def copy_directory(src, dest):
-    #Copying files from static directory to public path
+    #Copying files from static directory to docs path
     for file in os.listdir(src):
         file_path = os.path.join(src, file)
         if os.path.isfile(file_path):

@@ -75,7 +75,7 @@ def markdown_to_html_node(markdown: str) -> ParentNode:
 
     return outParentNode
 
-def generate_page(from_path, template_path, dest_path):
+def generate_page(from_path, template_path, dest_path, basepath):
     print(f"Generating page from {from_path} to {dest_path} using {template_path}")
 
     #Storing the markdown text in a variable
@@ -92,10 +92,12 @@ def generate_page(from_path, template_path, dest_path):
 
     html = template.replace("{{ Content }}", html).replace("{{ Title }}", title)
 
+    html = html.replace("href=\"/",f"href=\"{basepath}").replace("src=\"/",f"src=\"{basepath}")
+
     with open(dest_path, "w") as f:
         f.write(html)
 
-def generate_pages_recursive(dir_path_content, template_path, dest_dir_path):
+def generate_pages_recursive(dir_path_content, template_path, dest_dir_path, basepath):
     os.makedirs(dest_dir_path, exist_ok=True)
 
     for filename in os.listdir(dir_path_content):
@@ -105,6 +107,7 @@ def generate_pages_recursive(dir_path_content, template_path, dest_dir_path):
                 from_path,
                 template_path,
                 os.path.join(dest_dir_path, filename),
+                basepath
             )
         elif filename.endswith(".md"):
             dest_filename = f"{os.path.splitext(filename)[0]}.html"
@@ -112,4 +115,5 @@ def generate_pages_recursive(dir_path_content, template_path, dest_dir_path):
                 from_path,
                 template_path,
                 os.path.join(dest_dir_path, dest_filename),
+                basepath
             )
